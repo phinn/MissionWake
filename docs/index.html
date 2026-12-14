@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MissionWake — an alarm that keeps ringing until you finish a mission</title>
+<meta name="description" content="MissionWake is an iOS alarm clock that rings through silent mode and Focus and only stops when you finish a wake-up mission: math, shaking, typing, memory or a snapshot. Support, FAQ and contact.">
+<link rel="canonical" href="https://phinn.github.io/MissionWake/">
+<style>
+  :root{
+    --bg:#f4f5f3;
+    --paper:#ffffff;
+    --ink:#2e3335;
+    --soft:#5b6467;
+    --faint:#8b9395;
+    --line:#d7dcd8;
+    --green:#0e6650;
+    --brick:#a8452f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.66 -apple-system,"Helvetica Neue","Segoe UI",system-ui,"PingFang SC","Hiragino Sans",sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(14,102,80,.35)}
+  a:hover{border-bottom-color:var(--green)}
+  h1,h2,h3{font-family:-apple-system,"Helvetica Neue","Segoe UI",system-ui,sans-serif;font-weight:700;letter-spacing:-.028em;margin:0}
+  p{margin:0}
+
+  .bar{border-bottom:1px solid var(--line)}
+  .bar .in,.wrap{max-width:880px;margin:0 auto;padding:0 28px}
+  .bar .in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:58px}
+  .wordmark{font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--ink);border:0}
+  .bar nav{display:flex;gap:22px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  .bar nav a{color:var(--soft);border:0}
+  .bar nav a:hover{color:var(--green)}
+
+  .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:start;padding:64px 0 52px}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--brick);margin:0 0 18px}
+  .hero h1{font-size:clamp(32px,4.6vw,46px);line-height:1.1}
+  .hero .lede{margin:20px 0 0;font-size:18px;color:var(--soft);max-width:30em}
+  .hero .meta{margin:24px 0 0;font-size:13.5px;color:var(--faint);line-height:1.9}
+
+  .ticket{background:var(--paper);border:1px solid var(--line);padding:22px 22px 18px}
+  .ticket .label{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+  .ticket .time{font-family:-apple-system,"Helvetica Neue",system-ui,sans-serif;font-size:52px;font-weight:700;letter-spacing:-.04em;color:var(--ink);margin:4px 0 0;line-height:1}
+  .ticket .time span{font-size:20px;font-weight:600;letter-spacing:0;margin-left:4px;color:var(--soft)}
+  .ticket .row{margin:12px 0 0;font-size:13.5px;color:var(--soft)}
+  .ticket hr{border:0;border-top:1px dashed var(--line);margin:18px 0 12px}
+  .ticket .note{font-size:13px;color:var(--soft)}
+  .ticket .note b{color:var(--brick);font-weight:600}
+
+  section{border-top:1px solid var(--line);padding:44px 0 8px}
+  .kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+  h2{font-size:clamp(22px,2.8vw,29px);line-height:1.25}
+  .sub{margin:10px 0 0;color:var(--soft);max-width:36em}
+
+  .steps{margin:26px 0 0}
+  .step{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .n{font-size:12px;letter-spacing:.1em;color:var(--brick);padding-top:4px}
+  .step h3{font-size:17px}
+  .step p{margin:6px 0 0;color:var(--soft);font-size:16px}
+
+  .missions{margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .mission{padding:14px 0;border-top:1px solid var(--line)}
+  .mission h3{font-size:15.5px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .mission h3 em{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:500;flex:none}
+  .mission p{margin:4px 0 0;font-size:14.5px;color:var(--soft)}
+  .quiet{margin:22px 0 0;padding:14px 16px;border-left:2px solid var(--green);background:var(--paper);font-size:15px;color:var(--soft)}
+
+  table.plans{width:100%;border-collapse:collapse;margin:24px 0 0}
+  table.plans th,table.plans td{text-align:left;font-weight:400;padding:14px 0;border-top:1px solid var(--line);vertical-align:baseline}
+  table.plans tr:last-child th,table.plans tr:last-child td{border-bottom:1px solid var(--line)}
+  table.plans th{font-size:15px;color:var(--ink)}
+  table.plans th small{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
+  table.plans td{text-align:right;font-size:15px;color:var(--soft);white-space:nowrap}
+  table.plans td b{color:var(--ink);font-weight:600}
+  .fine{margin:16px 0 0;font-size:13px;color:var(--faint);max-width:44em}
+
+  .langs{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 0;font-size:13.5px}
+  .langs a{border:0;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:2px}
+  .langs a:hover{color:var(--green);border-color:var(--green)}
+
+  .lang{padding:34px 0 0;scroll-margin-top:20px}
+  .lang h2{font-size:19px;letter-spacing:-.02em}
+  .lang .lead{margin:6px 0 16px;color:var(--soft);font-size:16px}
+  details{border-top:1px solid var(--line);padding:14px 0}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  details summary{cursor:pointer;list-style:none;font-size:15.5px;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:var(--faint);font-weight:400;flex:none}
+  details[open] summary::after{content:"–"}
+  details p{margin:10px 0 0;color:var(--soft);font-size:15.5px;max-width:40em}
+  .contact{margin:18px 0 0;font-size:15.5px;color:var(--soft)}
+
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:20px 0 60px;font-size:13px;color:var(--faint)}
+  footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+  footer a{color:var(--soft);border:0}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;gap:32px;padding:40px 0 36px}
+    .missions{grid-template-columns:1fr}
+    .ticket .time{font-size:46px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="in">
+    <a class="wordmark" href="index.html">MissionWake</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#support">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Alarm clock for iPhone</p>
+      <h1>It rings until the mission is done.</h1>
+      <p class="lede">MissionWake schedules real system alarms, so silent mode and Focus do not silence them. To stop one, you finish the task attached to it — a sum, a shake count, a line to retype, a pattern to copy, or a photo of something in the room.</p>
+      <p class="meta">iOS 26.1 or later · iPhone<br>English, 简体中文, 繁體中文, 日本語<br>No account, no analytics, no advertising</p>
+    </div>
+
+    <aside class="ticket" aria-label="Example alarm">
+      <p class="label">Next alarm</p>
+      <p class="time">6:30<span>AM</span></p>
+      <p class="row">Weekdays · Math · Normal</p>
+      <p class="row">Repeats Monday to Friday</p>
+      <hr>
+      <p class="note">Stop pressed at 6:30? <b>Backup alarm at 6:31.</b></p>
+    </aside>
+  </div>
+
+  <section id="how">
+    <p class="kicker">How it works</p>
+    <h2>Three things happen every morning</h2>
+    <p class="sub">The alarm is set once. After that the only way out of it is through the mission.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="n">01</div>
+        <div>
+          <h3>It rings like the system alarm</h3>
+          <p>Built on Apple's AlarmKit, so the alert behaves like the Clock app: it comes up on the lock screen, plays at alarm volume, and ignores silent mode and Focus.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <div>
+          <h3>You finish a mission to silence it</h3>
+          <p>Each alarm carries one mission and one difficulty. Easy, normal and hard change how many questions, shakes or colours you have to get through.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <div>
+          <h3>Stopping early does not work</h3>
+          <p>Press Stop before the mission is finished and a one-off backup alarm is scheduled a minute later — up to five per morning, so waiting it out is not an option.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="missions">
+    <p class="kicker">Missions</p>
+    <h2>Five ways to prove you are awake</h2>
+    <p class="sub">Chosen per alarm, so a gentle weekday alarm and a hard Monday can live side by side.</p>
+
+    <div class="missions">
+      <div class="mission"><h3>Arithmetic <em>Math</em></h3><p>Two to five sums depending on difficulty. A wrong answer shakes the field and clears it.</p></div>
+      <div class="mission"><h3>Shake the phone <em>Shake</em></h3><p>15, 30 or 50 counted shakes. Holding the phone is unavoidable, which is rather the point.</p></div>
+      <div class="mission"><h3>Retype a sentence <em>Type</em></h3><p>Every character is checked. Correct letters turn green as you type, wrong ones red.</p></div>
+      <div class="mission"><h3>Copy the pattern <em>Memory</em></h3><p>Four pads flash in sequence. Repeat it back to stop the alarm.</p></div>
+      <div class="mission"><h3>Photograph something <em>Snapshot</em></h3><p>A plant, the window, the hallway. The camera opens inside the alarm, not after it.</p></div>
+    </div>
+
+    <p class="quiet">Missions are picked per alarm, not once for the whole app. If you are truly stuck, two minutes of ringing unlocks an emergency stop that asks you to type a long phrase — it silences the alarm without recording a wake-up. Alarms, records and settings stay on the phone.</p>
+  </section>
+
+  <section id="plans">
+    <p class="kicker">Plans</p>
+    <h2>Free to download, Pro when you need more</h2>
+    <p class="sub">The free plan holds one alarm with the Math and Shake missions at easy and normal difficulty. Pro removes the limit and opens the rest.</p>
+
+    <table class="plans">
+      <tr>
+        <th>Yearly <small>3-day free trial · about $2.50 a month</small></th>
+        <td><b>$29.99</b> / year</td>
+      </tr>
+      <tr>
+        <th>Weekly <small>for a short reset</small></th>
+        <td><b>$2.99</b> / week</td>
+      </tr>
+    </table>
+
+    <p class="fine">Prices in US dollars; the App Store shows your local price. Payment is charged to your Apple Account at confirmation and renews automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in Settings › Apple Account › Subscriptions.</p>
+  </section>
+
+  <section id="support">
+    <p class="kicker">Support</p>
+    <h2>Questions and answers</h2>
+
+    <nav class="langs" aria-label="Language">
+      <a href="#en" lang="en">English</a>
+      <a href="#zh-hans" lang="zh-Hans">简体中文</a>
+      <a href="#zh-hant" lang="zh-Hant">繁體中文</a>
+      <a href="#ja" lang="ja">日本語</a>
+    </nav>
+
+    <section class="lang" id="en" lang="en">
+      <h2>English</h2>
+      <p class="lead">MissionWake needs iOS 26.1 or later. Alarm permission is requested the first time you save an alarm.</p>
+      <details><summary>Will it ring on silent or in Focus?</summary><p>Yes. These are system alarms, so silent mode and Focus do not silence them. Volume follows the alarm volume in Settings › Sounds &amp; Haptics.</p></details>
+      <details><summary>Can I snooze?</summary><p>No, there is no snooze button. You can press Stop, but a backup alarm then rings one minute later, up to five times per morning.</p></details>
+      <details><summary>Why does it ask for camera or motion access?</summary><p>Only for the missions that need them: the camera for a snapshot, motion for counting shakes, the photo library if you pick an existing picture. Nothing is uploaded and no picture is saved by the app.</p></details>
+      <details><summary>I paid but Pro is not active on a new phone.</summary><p>Open Settings inside MissionWake and tap Restore purchases, signed in with the Apple Account that bought the subscription.</p></details>
+      <details><summary>How do I cancel or ask for a refund?</summary><p>Cancel in Settings › Apple Account › Subscriptions. Refunds are handled by Apple at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p></details>
+      <p class="contact">Still stuck? Write to <a href="mailto:phinn@outlook.com">phinn@outlook.com</a> with your iOS version and what happened.</p>
+    </section>
+
+    <section class="lang" id="zh-hans" lang="zh-Hans">
+      <h2>简体中文</h2>
+      <p class="lead">MissionWake 需要 iOS 26.1 或更高版本。第一次保存闹钟时会请求闹钟权限。</p>
+      <details><summary>静音或专注模式下还会响吗？</summary><p>会。排的是系统闹钟，静音和专注都关不掉。音量跟随「设置 › 声音与触感」里的闹钟音量。</p></details>
+      <details><summary>能贪睡吗？</summary><p>不能，没有贪睡键。可以按停止，但一分钟后会自动补一个后备闹钟，一个早上最多 5 次。</p></details>
+      <details><summary>为什么要相机和运动权限？</summary><p>只有对应的任务才需要：拍照任务用相机，摇一摇任务用运动计次，选择已有照片时读取相册。不会上传，App 也不保存照片。</p></details>
+      <details><summary>付过钱，换手机后 Pro 没有生效。</summary><p>在 App 内打开「设置」，点「恢复购买」，并确认登录的是购买时所用的同一个 Apple 账户。</p></details>
+      <details><summary>怎么取消订阅或退款？</summary><p>在「设置 › Apple 账户 › 订阅」里取消。退款由 Apple 处理，请到 <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> 申请。</p></details>
+      <p class="contact">还有问题？写信到 <a href="mailto:phinn@outlook.com">phinn@outlook.com</a>，附上系统版本和具体现象。</p>
+    </section>
+
+    <section class="lang" id="zh-hant" lang="zh-Hant">
+      <h2>繁體中文</h2>
+      <p class="lead">MissionWake 需要 iOS 26.1 或以上版本。第一次儲存鬧鐘時會請求鬧鐘權限。</p>
+      <details><summary>靜音或專注模式下還會響嗎？</summary><p>會。排的是系統鬧鐘，靜音與專注都關不掉。音量跟隨「設定 › 聲音與觸覺」裡的鬧鐘音量。</p></details>
+      <details><summary>可以貪睡嗎？</summary><p>不行，沒有貪睡鍵。可以按停止，但一分鐘後會自動補一個後備鬧鐘，一個早上最多 5 次。</p></details>
+      <details><summary>為什麼要相機與動作權限？</summary><p>只有對應的任務才需要：拍照任務用相機，搖一搖任務用動作計次，選擇現有照片時讀取相簿。不會上傳，App 也不儲存照片。</p></details>
+      <details><summary>付費後換手機，Pro 沒有生效。</summary><p>在 App 內開啟「設定」，點「恢復購買」，並確認登入的是購買時所用的同一個 Apple 帳戶。</p></details>
+      <details><summary>如何取消訂閱或退款？</summary><p>在「設定 › Apple 帳戶 › 訂閱」取消。退款由 Apple 處理，請到 <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> 申請。</p></details>
+      <p class="contact">還有問題？寫信到 <a href="mailto:phinn@outlook.com">phinn@outlook.com</a>，附上系統版本與實際狀況。</p>
+    </section>
+
+    <section class="lang" id="ja" lang="ja">
+      <h2>日本語</h2>
+      <p class="lead">MissionWake は iOS 26.1 以降が必要です。最初にアラームを保存するときに許可を求めます。</p>
+      <details><summary>サイレントや集中モードでも鳴りますか？</summary><p>鳴ります。システムのアラームとして登録するため、サイレントも集中モードも解除できません。音量は「設定 › サウンドと触覚」のアラーム音量に従います。</p></details>
+      <details><summary>スヌーズはできますか？</summary><p>できません。停止を押すと、1 分後にバックアップのアラームが鳴ります。1 朝に最大 5 回です。</p></details>
+      <details><summary>カメラやモーションの権限は何に使いますか？</summary><p>必要なミッションだけで使います。写真ミッションでカメラ、シェイクでモーション、既存の写真を選ぶときだけ写真ライブラリです。送信も保存もされません。</p></details>
+      <details><summary>購入したのに新しい端末で Pro が出ません。</summary><p>アプリ内の「設定」で「購入を復元」を押し、購入時と同じ Apple アカウントでサインインしているか確認してください。</p></details>
+      <details><summary>解約・返金はどうすればいいですか？</summary><p>「設定 › Apple アカウント › サブスクリプション」で解約できます。返金は Apple の <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> から申請してください。</p></details>
+      <p class="contact">解決しない場合は <a href="mailto:phinn@outlook.com">phinn@outlook.com</a> まで、iOS のバージョンと症状をお知らせください。</p>
+    </section>
+  </section>
+
+  <footer>
+    <div class="row">
+      <span>MissionWake · an alarm clock that means it</span>
+      <span><a href="privacy.html">Privacy policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use</a> · <a href="mailto:phinn@outlook.com">phinn@outlook.com</a></span>
+    </div>
+    <p style="margin:12px 0 0">Apple, iPhone and App Store are trademarks of Apple Inc. MissionWake is not affiliated with Apple.</p>
+  </footer>
+
+</main>
+</body>
+</html>
